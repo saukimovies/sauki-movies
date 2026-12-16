@@ -81,6 +81,12 @@ video{width:100%;max-height:70vh;background:#000;border-radius:12px}
 .rw{flex:none;width:128px;background:none;border:0;padding:0;position:relative}
 .rw .ps{border-radius:8px;font-size:14px}
 .rw i{position:absolute;top:6px;left:6px;background:var(--ac);color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:3px;font-style:normal}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:12px}
+.lrow .logo{padding-right:0}
+.chn{display:flex;gap:8px}
+.chn button{border-radius:22px;padding:9px 12px;font-weight:700;font-size:13px;border:1px solid}
+.chn .wa{background:#12301c;color:#4ade80;border-color:#1f6f3a}
+.chn .tg{background:#10283d;color:#38bdf8;border-color:#1d5a87}
 </style>
 </head>
 <body>
@@ -102,17 +108,18 @@ var M=[
 ];
 var PLANS=[["Wata 1","Kwana 30",1500,"/ kwana 30"],["VIP Watanni 6","Kwana 180",8000,"/ kwana 180"],["VIP Shekara 1","Kwana 360",15000,"/ kwana 360"]];
 var CH=["Duka","Hausa","Indiya","Barkwanci","Series"];
+var T={"appName": "SAUƘI", "searchPlaceholder": "Bincika fim, jarumi…", "waLabel": "WhatsApp Channel", "wa": "https://whatsapp.com/channel/0029VbEqlHv77qVWLoIKFr3D", "tgLabel": "Telegram", "tg": "https://t.me/SAUKIMOVIE", "allLabel": "Duka", "cats": ["Hausa", "Indiya", "Barkwanci", "Series"], "topRow": "Shahararru a yanzu", "nav": {"home": "Gida", "movies": "Fina-finai", "series": "Series", "dl": "Zazzagewa", "me": "Profile"}, "moviesTitle": "Fina-finai", "seriesTitle": "Series", "dlTitle": "Zazzagewa", "dlEmpty": "Ba ka zazzage fim ba tukuna.", "profileTitle": "Profile", "vipOff": "Ba ka da VIP", "vipOn": "Kai mai VIP ne", "vipBtn": "Yi rajistar VIP", "vipActive": "VIP yana aiki", "savedTitle": "Waɗanda ka ajiye", "watchBtn": "ZABIN KALLO", "vipTitle": "Zaɓi Tsarinka", "vipSub": "Buɗe duk fina-finan PREMIUM babu iyaka", "subBtn": "Yi rajista yanzu", "plans": [["Wata 1", "Kwana 30", 1500, "/ kwana 30"], ["VIP Watanni 6", "Kwana 180", 8000, "/ kwana 180"], ["VIP Shekara 1", "Kwana 360", 15000, "/ kwana 360"]]};
 var S={tab:"home",cat:"Duka",q:"",cur:null,vip:false,saved:[]};
 try{S.saved=JSON.parse(localStorage.getItem("sv")||"[]");S.vip=localStorage.getItem("vip")==="1"}catch(e){}
 function keep(){try{localStorage.setItem("sv",JSON.stringify(S.saved))}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function grad(m){return "linear-gradient(160deg,"+m.g[0]+","+m.g[1]+")"}
+function grad(m){return m.img?"url('"+m.img+"') center/cover":"linear-gradient(160deg,"+(m.g?m.g[0]:"#333")+","+(m.g?m.g[1]:"#666")+")"}
 var timer=null;
 
 function nav(){
  var n=$("nav");n.innerHTML="";n.style.display=S.cur||S.tab==="vip"?"none":"flex";
- [["home","⌂","Gida"],["movies","▤","Fina-finai"],["series","▭","Series"],["dl","⇩","Zazzagewa"],["me","☺","Profile"]].forEach(function(x){
+ [["home","⌂",T.nav.home],["movies","▤",T.nav.movies],["series","▭",T.nav.series],["dl","⇩",T.nav.dl],["me","☺",T.nav.me]].forEach(function(x){
   var b=h("button",S.tab===x[0]?"on":"");b.innerHTML="<span>"+x[1]+"</span>"+x[2];
   b.onclick=function(){S.tab=x[0];S.cur=null;render()};n.appendChild(b);
  });
@@ -122,13 +129,19 @@ function card(m){
  b.appendChild(p);b.appendChild(h("small","",m.c+" · "+m.y+(m.p?" · PREMIUM":"")));
  b.onclick=function(){S.cur=m;render()};return b;
 }
+
+function note(t,m){var md=$("md");md.innerHTML="";var hd=h("div","mh");hd.appendChild(h("b","",t));var x=h("button","x","✕");x.onclick=shut;hd.appendChild(x);md.appendChild(hd);md.appendChild(h("div","nov",m));open()}
+function go(u,t){if(u)window.location.href=u;else note(t,"Za a saka adireshin tashar a nan.")}
 function home(a){
  clearInterval(timer);
- a.appendChild(h("div","logo","SAUƘI"));
- var q=h("input","sb");q.type="search";q.placeholder="Bincika fim, jarumi…";q.value=S.q;
+ var lr=h("div","lrow");lr.appendChild(h("div","logo",T.appName));
+ var cn=h("div","chn"),w=h("button","wa",T.waLabel),t=h("button","tg",T.tgLabel);
+ w.onclick=function(){go(T.wa,"Tashar WhatsApp")};t.onclick=function(){go(T.tg,"Tashar Telegram")};
+ cn.appendChild(w);cn.appendChild(t);lr.appendChild(cn);a.appendChild(lr);
+ var q=h("input","sb");q.type="search";q.placeholder=T.searchPlaceholder;q.value=S.q;
  q.oninput=function(){S.q=q.value;rows.innerHTML="";fill()};a.appendChild(q);
  var ch=h("div","chips");
- CH.forEach(function(c){var b=h("button","chip"+(c===S.cat?" on":""),c);b.onclick=function(){S.cat=c;render()};ch.appendChild(b)});
+ [T.allLabel].concat(T.cats).forEach(function(c){var b=h("button","chip"+(c===S.cat?" on":""),c);b.onclick=function(){S.cat=c;render()};ch.appendChild(b)});
  a.appendChild(ch);
  var hm=M[0],hero=h("div","hero");
  hero.style.background="linear-gradient(0deg,#050505 4%,#0000 70%),"+grad(hm);
@@ -141,8 +154,8 @@ function home(a){
  var rows=h("div");a.appendChild(rows);
  function fill(){
   var qq=S.q.toLowerCase();
-  function ok(m){return (S.cat==="Duka"||m.c===S.cat||m.k===S.cat)&&m.t.toLowerCase().indexOf(qq)>-1}
-  var G=[["Shahararru a yanzu",M],["Hausa",M.filter(function(m){return m.c==="Hausa"})],["Indiya (an fassara)",M.filter(function(m){return m.c==="Indiya"})],["Series",M.filter(function(m){return m.k==="Series"})],["Barkwanci",M.filter(function(m){return m.c==="Barkwanci"})]],n=0;
+  function ok(m){return (S.cat===T.allLabel||m.c===S.cat||m.k===S.cat)&&m.t.toLowerCase().indexOf(qq)>-1}
+  var G=[[T.topRow,M]].concat(T.cats.map(function(c){return [c,M.filter(function(m){return m.c===c||m.k===c})]})),n=0;
   G.forEach(function(g){
    var f=g[1].filter(ok);if(!f.length)return;n++;
    rows.appendChild(h("h2","",g[0]));var r=h("div","row");
@@ -172,7 +185,7 @@ function detail(a){
  sh.onclick=function(){try{navigator.share({title:m.t,text:"Kalli "+m.t+" a Sauƙi Movies"})}catch(e){}};
  var bk=h("button","ib"+(S.saved.indexOf(m.id)>-1?" on":""),"🔖");bk.setAttribute("aria-label","Ajiye");
  bk.onclick=function(){var i=S.saved.indexOf(m.id);if(i>-1)S.saved.splice(i,1);else S.saved.push(m.id);keep();render()};
- var w=h("button","cta","▶  ZABIN KALLO");w.onclick=function(){S.vip||m.p?options(m):player(m,false)};
+ var w=h("button","cta","▶  "+T.watchBtn);w.onclick=function(){S.vip||m.p?options(m):player(m,false)};
  if(!m.p||S.vip)w.onclick=function(){player(m,false)};
  bar.appendChild(sh);bar.appendChild(bk);bar.appendChild(w);a.appendChild(bar);
 }
@@ -208,12 +221,12 @@ function player(m,prev){
 }
 function vip(a){
  var pg=h("div","pg");var b=h("button","back","←");b.onclick=function(){S.tab="home";render()};pg.appendChild(b);
- var t=h("h2","","Zaɓi Tsarinka");t.style.margin="0 0 6px";pg.appendChild(t);
- var s=h("p","","Buɗe duk fina-finan PREMIUM babu iyaka");s.style.color="var(--mu)";pg.appendChild(s);
- PLANS.forEach(function(p){
+ var t=h("h2","",T.vipTitle);t.style.margin="0 0 6px";pg.appendChild(t);
+ var s=h("p","",T.vipSub);s.style.color="var(--mu)";pg.appendChild(s);
+ T.plans.forEach(function(p){
   var c=h("div","pl");c.appendChild(h("h3","",p[0]));c.appendChild(h("p","",p[1]+" na kallo"));
   var pr=h("div","pr","₦"+p[2]);pr.appendChild(h("small","",p[3]));c.appendChild(pr);
-  var sb=h("button","sub","Yi rajista yanzu");
+  var sb=h("button","sub",T.subBtn);
   sb.onclick=function(){alert&&0;var md=$("md");md.innerHTML="";var hd=h("div","mh");hd.appendChild(h("b","","Biyan kuɗi"));var x=h("button","x","✕");x.onclick=shut;hd.appendChild(x);md.appendChild(hd);
    md.appendChild(h("div","nov","Wannan samfuri ne. Za a haɗa Paystack ko Flutterwave don karɓar kuɗi na gaske (₦"+p[2]+")."));open()};
   c.appendChild(sb);pg.appendChild(c);
@@ -224,22 +237,27 @@ function render(){
  var a=$("app");a.innerHTML="";clearInterval(timer);
  if(S.cur)detail(a);
  else if(S.tab==="home")home(a);
- else if(S.tab==="movies")grid(a,"Fina-finai",M.filter(function(m){return m.k==="Fim"}),"");
- else if(S.tab==="series")grid(a,"Series",M.filter(function(m){return m.k==="Series"}),"");
- else if(S.tab==="dl")grid(a,"Zazzagewa",[],"Ba ka zazzage fim ba tukuna.");
+ else if(S.tab==="movies")grid(a,T.moviesTitle,M.filter(function(m){return m.k==="Fim"}),"");
+ else if(S.tab==="series")grid(a,T.seriesTitle,M.filter(function(m){return m.k==="Series"}),"");
+ else if(S.tab==="dl")grid(a,T.dlTitle,[],T.dlEmpty);
  else if(S.tab==="vip")vip(a);
  else{
-  a.appendChild(h("div","logo","Profile"));
-  var c=h("div","pc");c.appendChild(h("b","",S.vip?"Kai mai VIP ne":"Ba ka da VIP"));
-  var sb=h("button","sub",S.vip?"VIP yana aiki":"Yi rajistar VIP");sb.onclick=function(){S.tab="vip";render()};
+  a.appendChild(h("div","logo",T.profileTitle));
+  var c=h("div","pc");c.appendChild(h("b","",S.vip?T.vipOn:T.vipOff));
+  var sb=h("button","sub",S.vip?T.vipActive:T.vipBtn);sb.onclick=function(){S.tab="vip";render()};
   c.appendChild(sb);a.appendChild(c);
   var sv=M.filter(function(m){return S.saved.indexOf(m.id)>-1});
-  if(sv.length){a.appendChild(h("h2","","Waɗanda ka ajiye"));var g=h("div","grid");sv.forEach(function(m){g.appendChild(card(m))});a.appendChild(g)}
+  if(sv.length){a.appendChild(h("h2","",T.savedTitle));var g=h("div","grid");sv.forEach(function(m){g.appendChild(card(m))});a.appendChild(g)}
  }
  nav();window.scrollTo(0,0);
 }
 $("ov").onclick=function(e){if(e.target===$("ov"))shut()};
-render();
+function ld(u){return fetch(u).then(function(r){return r.json()}).catch(function(){return null})}
+Promise.all([ld("movies.json"),ld("settings.json")]).then(function(r){
+ if(r[0]&&r[0].length)M=r[0];
+ if(r[1])for(var k in r[1])T[k]=r[1][k];
+ S.cat=T.allLabel;render();
+});
 </script>
 </body>
 </html>
