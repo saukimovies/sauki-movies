@@ -1,0 +1,6 @@
+{
+  "name": "sauki-movies",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@netlify/blobs": "latest" }
+}
